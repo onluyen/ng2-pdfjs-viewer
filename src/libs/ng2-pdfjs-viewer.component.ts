@@ -546,9 +546,11 @@ export class PdfJsViewerComponent implements OnInit, OnDestroy {
 			return encodeURIComponent(URL.createObjectURL(blob));
 		} else {
 			const srcStr = (this._src || '') as string;
-			const _checkExtWithoutPdf = this.isValidFile(this.getFileExtension(srcStr.split('.pdf')[0]));
-			if (_checkExtWithoutPdf) {
-				this._src = srcStr.split('.pdf')[0] + (srcStr.split('.pdf')[2] ?? '');
+			// Chỉ bỏ hậu tố ".pdf" khi trước nó là đuôi Office (vd: file.docx.pdf -> file.docx).
+			// Không được cắt ".pdf" của các URL PDF thông thường (vd: .../abc.pdf).
+			const officeWithPdfSuffix = /^(.*\.(?:doc|docx|xls|xlsx|ppt|pptx))\.pdf((?:[?#].*)?)$/i.exec(srcStr);
+			if (officeWithPdfSuffix) {
+				this._src = officeWithPdfSuffix[1] + officeWithPdfSuffix[2];
 			}
 			return this._src as string;
 		}
